@@ -1,0 +1,3 @@
+# Mantem o fim de linha CRLF original: o Windows precisa dele nos scripts
+*.cmd -text
+*.txt -text
