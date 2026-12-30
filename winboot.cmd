@@ -729,19 +729,34 @@ Exit
 
 :_divdisk
 cls
-mode con: cols=80 lines=7
+mode con: cols=80 lines=22
 title Dividir disco
 echo.
+echo     Unidades deste computador:
 echo.
-echo     Selecione a unidade que será diminuída. . .
-set "_dvol="
-set "twindow="(new-object -COM 'Shell.Application').BrowseforFolder(0,'Selecione a unidade que será diminuída para criar uma nova.',0x200,0).self.path""
 chcp 850 >nul
-for /f "usebackq delims=\" %%p in (`powershell %twindow%`) do set "_dvol=%%p"
+powershell -NoProfile -Command "Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { '      {0}  {1} GB no total, {2} GB livres  {3}' -f $_.DeviceID, [int]($_.Size/1GB), [int]($_.FreeSpace/1GB), $_.VolumeName }"
 chcp 65001 >nul
-:: Cancelar ou escolher algo sem letra de unidade volta ao menu
+echo.
+echo     Digite a letra da unidade que será diminuída (ex.: C) e
+echo     pressione "enter". Deixe vazio para voltar ao menu.
+echo.
+set "_dvol="
+set /p _dvol=-   ^> 
 if not defined _dvol goto _Mmenu
-if not "!_dvol:~1!"==":" goto _Mmenu
+:: Aceita "c" ou "c:"
+set "_dvol=!_dvol::=!"
+set "_dvol=!_dvol!:"
+if not "!_dvol:~1!"==":" goto _diverrvol
+vol !_dvol! >nul 2>&1
+if errorlevel 1 goto _diverrvol
+goto _divsize
+
+:_diverrvol
+echo.
+echo     Unidade não encontrada. Pressione qualquer tecla. . .
+pause >nul
+goto _divdisk
 
 :_divsize
 cls

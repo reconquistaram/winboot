@@ -120,7 +120,7 @@ Ao final, o script apaga a pasta `C:\$WINDOWS.~BT`.
 
 Diminui uma unidade e cria outra em NTFS com o nome `Novo Disco`, sem instalar nada. Exemplo: separar um SSD de 1 TB em duas partes.
 
-1. Escolha `5` e selecione a unidade que será diminuída, por exemplo `C:`.
+1. Escolha `5` e digite a letra da unidade que será diminuída, por exemplo `C`.
 2. Digite o tamanho da **nova** unidade em GB.
 3. Confira o resumo e confirme.
 
