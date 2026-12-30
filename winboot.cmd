@@ -729,14 +729,16 @@ Exit
 
 :_divdisk
 cls
-mode con: cols=80 lines=22
+mode con: cols=90 lines=32
 title Dividir disco
 echo.
 echo     Unidades deste computador:
 echo.
+(echo list volume&&echo Exit)>"%temp%\_dvlst.txt"
 chcp 850 >nul
-powershell -NoProfile -Command "Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { '      {0}  {1} GB no total, {2} GB livres  {3}' -f $_.DeviceID, [int]($_.Size/1GB), [int]($_.FreeSpace/1GB), $_.VolumeName }"
+diskpart /s "%temp%\_dvlst.txt"
 chcp 65001 >nul
+del /q /f "%temp%\_dvlst.txt" >nul 2>&1
 echo.
 echo     Digite a letra da unidade que será diminuída (ex.: C) e
 echo     pressione "enter". Deixe vazio para voltar ao menu.
