@@ -52,7 +52,7 @@ chcp 65001 >nul
 :_Mmenu
 cls
 set "crtp="
-mode con: cols=65 lines=22
+mode con: cols=65 lines=24
 title WINBOOT - v2025.3.6 by @DuanyDias - Fork reconquistaram
 echo.
 echo      ═══════════════════════════════════════════════════════
@@ -69,13 +69,16 @@ echo       ║░ [3] REMOVER PARTIÇÃO E ENTRADAS DE BOOT ░░░░░░�
 echo       ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░║
 echo       ║░ [4] ATUALIZAR O WINDOWS INSTALADO ░░░░░░░░░░░░░░░║
 echo       ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░║
+echo       ║░ [5] DIVIDIR DISCO (CRIAR UMA NOVA UNIDADE) ░░░░░░║
+echo       ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░║
 echo       ╚═══════════════════════════════════════════════════╝
 echo.
 echo      ═══════════════════════════════════════════════════════
 echo      █████          Pressione 'x' para sair.           █████
 echo      ═══════════════════════════════════════════════════════
-choice /n /c 1234x /m "-    > "
-if errorlevel 5 Exit
+choice /n /c 12345x /m "-    > "
+if errorlevel 6 Exit
+if errorlevel 5 goto _divdisk
 if errorlevel 4 set "crtp=U"&goto _uptewin
 if errorlevel 3 goto _rmvpart
 if errorlevel 2 set "crtp=A"&goto _cvepart
@@ -722,6 +725,113 @@ del /q /f "%temp%\_guid.txt" >nul 2>&1
 del /q /f "%temp%\_desc.txt" >nul 2>&1
 del /q /f "%temp%\_gdesc.txt" >nul 2>&1
 explorer shell:mycomputerfolder
+Exit
+
+:_divdisk
+cls
+mode con: cols=80 lines=7
+title Dividir disco
+echo.
+echo.
+echo     Selecione a unidade que será diminuída. . .
+set "_dvol="
+set "twindow="(new-object -COM 'Shell.Application').BrowseforFolder(0,'Selecione a unidade que será diminuída para criar uma nova.',0x200,0).self.path""
+chcp 850 >nul
+for /f "usebackq delims=\" %%p in (`powershell %twindow%`) do set "_dvol=%%p"
+chcp 65001 >nul
+:: Cancelar ou escolher algo sem letra de unidade volta ao menu
+if not defined _dvol goto _Mmenu
+if not "!_dvol:~1!"==":" goto _Mmenu
+
+:_divsize
+cls
+mode con: cols=80 lines=10
+echo.
+echo     Unidade que será diminuída: !_dvol!
+echo.
+echo     Digite o tamanho da NOVA unidade em GB (ex.: 450) e pressione "enter".
+echo     Deixe vazio para voltar ao menu.
+echo.
+set "_dgb="
+set /p _dgb=-   ^> 
+if not defined _dgb goto _Mmenu
+:: Apenas números inteiros, sem zero à esquerda e com no máximo 99999
+set _dgb| findstr /r /x /c:"_dgb=[1-9][0-9]*" >nul
+if errorlevel 1 goto _divsize
+if !_dgb! GTR 99999 goto _divsize
+set /a "_dmb=_dgb * 1024"
+
+cls
+mode con: cols=70 lines=10
+echo.
+echo     ╔═══════════════════════════════════════════════════════════╗
+echo.
+echo      ░ DIMINUIR UNIDADE...............................: [ !_dvol! ]
+echo.
+echo      ░ CRIAR NOVA UNIDADE (NTFS)......................: [ !_dgb! GB ]
+echo.
+echo     ╚═══════════════════════════════════════════════════════════╝
+choice /n /c SN /m "-   > Confirma? (S ou N): "
+if errorlevel 2 goto _Mmenu
+
+:: Sem "noerr": o diskpart para no primeiro erro
+cls
+mode con: cols=80 lines=12
+echo.
+echo     Reduzindo a unidade !_dvol!. Isso pode demorar. . .
+(echo select volume !_dvol!&&echo shrink desired=!_dmb! minimum=!_dmb!&&echo Exit)>"%temp%\_dvshr.txt"
+chcp 850 >nul
+diskpart /s "%temp%\_dvshr.txt" >nul
+set "_dverr=!errorlevel!"
+chcp 65001 >nul
+del /q /f "%temp%\_dvshr.txt" >nul 2>&1
+if not "!_dverr!"=="0" goto _diverrshr
+
+echo.
+echo     Criando e formatando a nova unidade. . .
+(echo select volume !_dvol!&&echo create partition primary size=!_dmb!&&echo format quick fs=NTFS label="Novo Disco"&&echo assign&&echo Exit)>"%temp%\_dvnew.txt"
+chcp 850 >nul
+diskpart /s "%temp%\_dvnew.txt" >nul
+set "_dverr=!errorlevel!"
+chcp 65001 >nul
+del /q /f "%temp%\_dvnew.txt" >nul 2>&1
+if not "!_dverr!"=="0" goto _diverrnew
+
+cls
+echo.
+echo     Concluído. A unidade !_dvol! foi diminuída e a unidade "Novo Disco"
+echo     de !_dgb! GB foi criada.
+echo.
+echo     Para instalar o Windows nela, use a opção 2 e pressione "a".
+echo.
+echo     Pressione qualquer tecla para sair. . .
+pause >nul
+explorer shell:mycomputerfolder
+Exit
+
+:_diverrshr
+cls
+echo.
+echo     Não foi possível reduzir !_dvol! em !_dgb! GB. Nada foi alterado.
+echo.
+echo     O Windows pode não conseguir reduzir tudo, mesmo com espaço
+echo     livre. Tente um tamanho menor.
+echo.
+echo     Pressione qualquer tecla para voltar ao menu inicial. . .
+pause >nul
+goto _Mmenu
+
+:_diverrnew
+cls
+echo.
+echo     A unidade !_dvol! foi reduzida, mas houve um erro ao criar ou
+echo     formatar a nova unidade.
+echo.
+echo     Abra o Gerenciamento de Disco (diskmgmt.msc) para criar a unidade
+echo     no espaço livre ou estender !_dvol! de volta.
+echo.
+echo     Pressione qualquer tecla para sair. . .
+pause >nul
 Exit
 
 :_strc

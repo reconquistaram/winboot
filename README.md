@@ -14,6 +14,7 @@ Script em batch para criar uma unidade de boot do Windows **sem pendrive ou míd
 - Removida a abertura automática de páginas no navegador quando o script termina.
 - Acrescentado o crédito do fork no título da janela e no cabeçalho do script.
 - Documentação reunida neste README.
+- Nova **opção 5** para dividir o disco.
 
 ## Requisitos
 
@@ -41,6 +42,7 @@ A documentação original também pede para executar o `AlterarCMD.exe`, que aju
 | `2` | Instalar uma edição do Windows em dual-boot |
 | `3` | Remover partição e entradas de boot |
 | `4` | Atualizar o Windows instalado |
+| `5` | Dividir disco: diminuir uma unidade e criar outra |
 | `x` | Sair |
 
 Ao iniciar (Windows 8.1 ou superior), o script desmonta as imagens ISO montadas que contenham arquivos de instalação do Windows.
@@ -114,6 +116,19 @@ Em imagens a partir da compilação 22621, o script pergunta se o computador ate
 
 Ao final, o script apaga a pasta `C:\$WINDOWS.~BT`.
 
+## Opção 5: dividir disco
+
+Diminui uma unidade e cria outra em NTFS com o nome `Novo Disco`, sem instalar nada. Exemplo: separar um SSD de 1 TB em duas partes.
+
+1. Escolha `5` e selecione a unidade que será diminuída, por exemplo `C:`.
+2. Digite o tamanho da **nova** unidade em GB.
+3. Confira o resumo e confirme.
+
+Depois, para instalar o Windows nela, use a opção `2` e pressione `a`.
+
+- Um SSD de "1 TB" aparece no Windows com cerca de 931 GB. Criando uma unidade de 450 GB, sobram cerca de 480 GB na original.
+- O Windows pode não conseguir reduzir todo o espaço livre, por causa de arquivos que ele não move. Nesse caso nada é alterado; tente um tamanho menor.
+
 ## Alterações no registro
 
 A documentação original diz que o registro é apenas lido, mas o código também grava nele:
@@ -149,6 +164,10 @@ Se o erro voltar:
 3. **Só atualize os hashes no script se os arquivos forem idênticos.** Eles são executados como administrador.
 
 ## Histórico de versões
+
+### Fork reconquistaram (30/12/2026)
+
+- Opção 5: dividir disco, criando uma nova unidade NTFS.
 
 ### Fork reconquistaram (29/11/2026)
 

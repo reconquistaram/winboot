@@ -138,6 +138,12 @@ Remova o atributo "Somente leitura" para editar o script.
    Considere que a Microsoft pode bloquear esse ByPass no futuro. Não culpe o Dev se isso
    parar de funcionar.
 
+# OPÇÃO 5 - Dividir disco (criar uma nova unidade)
+
+   Selecione a unidade que será diminuída e digite o tamanho da nova unidade em GB. Após a
+   confirmação, o script reduz a unidade e cria outra em NTFS com o nome "Novo Disco", sem
+   instalar nada. Para instalar o Windows nela use a opção 2 e pressione "a".
+
 ===================================================================================================
  # HISTÓRICO DE VERSÕES   
 ===================================================================================================
